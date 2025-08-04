@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <title>NoteCode App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Simple markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Prism for code highlighting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.css" />
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <!-- Prism languages -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-html.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-java.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <button class="btn" id="newNoteBtn">+ ახალი ნოუთი</button>
+      <div class="search">
+        <input placeholder="ძებნა..." id="searchInput" />
+      </div>
+    </div>
+    <div class="note-list" id="noteList"></div>
+    <div class="export-import">
+      <button class="btn btn-small" id="exportAll">გამოტანა</button>
+      <button class="btn btn-small" id="importAll">იმპორტი</button>
+      <input type="file" id="importFile" style="display:none" accept=".json" />
+    </div>
+    <div class="tagline">ყველაფერი შენახულია <strong>ლოკალურად</strong>. შეგიძლია ექსპორტი და დაბრუნება.</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <input class="title-input" id="noteTitle" placeholder="შეიყვანე სათაური..." />
+      <div class="note-actions">
+        <button class="btn btn-small" id="deleteNote">წაშლა</button>
+        <button class="btn btn-small" id="duplicateNote">დუპლიკატი</button>
+        <button class="btn btn-small" id="insertCodeBlock">კოდის ბლოკი</button>
+        <div class="divider"></div>
+        <button class="btn btn-small" id="togglePreview">პრევიუ ჩაკეტე/ბოლო</button>
+      </div>
+      <button class="btn btn-small" id="themeToggle" title="Toggle theme">🌙/☀️</button>
+      <div id="status" class="small" style="margin-left:auto;"></div>
+    </div>
+    <div class="content-area">
+      <div class="editor">
+        <input class="tag-input" id="tagInput" placeholder="თეგები (comma separated)" />
+        <textarea id="noteBody" placeholder="დაწერე აქ, მარკდაუნით შეგიძლია ❤️" spellcheck="false"></textarea>
+      </div>
+      <div class="preview" id="previewPane">
+        <!-- rendered markdown -->
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div style="font-size:1.6em;">📝 ჯერ არ გაქვს ნოუთი</div>
+        <div>დაეწყე ახალი და ის შენახავს თავისით.</div>
+        <button class="btn" id="startNew">+ ახალი ნოუთი</button>
+      </div>
+    </div>
+    <div class="footer">
+      შენიშვნების მართვა • საძიებო ფილტრები (დადებითი სათაური / თეგი) • ავტო შენახვა ⏱️
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
