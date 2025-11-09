@@ -25,36 +25,36 @@
 <body>
   <div class="sidebar">
     <div class="sidebar-header">
-      <button class="btn" id="newNoteBtn">+ ახალი ნოუთი</button>
+      <button class="btn" id="newNoteBtn">✨ ახალი ნოუთი</button>
       <div class="search">
-        <input placeholder="ძებნა..." id="searchInput" />
+        <input placeholder="🔍 ძებნა..." id="searchInput" />
       </div>
     </div>
     <div class="note-list" id="noteList"></div>
     <div class="export-import">
-      <button class="btn btn-small" id="exportAll">გამოტანა</button>
-      <button class="btn btn-small" id="importAll">იმპორტი</button>
+      <button class="btn btn-small" id="exportAll">📤 გამოტანა</button>
+      <button class="btn btn-small" id="importAll">📥 იმპორტი</button>
       <input type="file" id="importFile" style="display:none" accept=".json" />
     </div>
-    <div class="tagline">ყველაფერი შენახულია <strong>ლოკალურად</strong>. შეგიძლია ექსპორტი და დაბრუნება.</div>
+    <div class="tagline">🌈 ყველაფერი შენახულია <strong>ლოკალურად</strong>. შეგიძლია ექსპორტი და დაბრუნება.</div>
   </div>
 
   <div class="main">
     <div class="topbar">
-      <input class="title-input" id="noteTitle" placeholder="შეიყვანე სათაური..." />
+      <input class="title-input" id="noteTitle" placeholder="🪄 შეიყვანე სათაური..." />
       <div class="note-actions">
-        <button class="btn btn-small" id="deleteNote">წაშლა</button>
-        <button class="btn btn-small" id="duplicateNote">დუპლიკატი</button>
-        <button class="btn btn-small" id="insertCodeBlock">კოდის ბლოკი</button>
+        <button class="btn btn-small" id="deleteNote">🗑️ წაშლა</button>
+        <button class="btn btn-small" id="duplicateNote">🪄 დუპლიკატი</button>
+        <button class="btn btn-small" id="insertCodeBlock">💡 კოდის ბლოკი</button>
         <div class="divider"></div>
-        <button class="btn btn-small" id="togglePreview">პრევიუ ჩაკეტე/ბოლო</button>
+        <button class="btn btn-small" id="togglePreview">👀 პრევიუ</button>
       </div>
-      <button class="btn btn-small" id="themeToggle" title="Toggle theme">🌙/☀️</button>
+      <button class="btn btn-small" id="themeToggle" title="Toggle theme">🌙</button>
       <div id="status" class="small" style="margin-left:auto;"></div>
     </div>
     <div class="content-area">
       <div class="editor">
-        <input class="tag-input" id="tagInput" placeholder="თეგები (comma separated)" />
+        <input class="tag-input" id="tagInput" placeholder="🏷️ თეგები (comma separated)" />
         <textarea id="noteBody" placeholder="დაწერე აქ, მარკდაუნით შეგიძლია ❤️" spellcheck="false"></textarea>
       </div>
       <div class="preview" id="previewPane">
@@ -63,7 +63,7 @@
       <div class="empty-state" id="emptyState" style="display:none;">
         <div style="font-size:1.6em;">📝 ჯერ არ გაქვს ნოუთი</div>
         <div>დაეწყე ახალი და ის შენახავს თავისით.</div>
-        <button class="btn" id="startNew">+ ახალი ნოუთი</button>
+        <button class="btn" id="startNew">✨ ახალი ნოუთი</button>
       </div>
     </div>
     <div class="footer">

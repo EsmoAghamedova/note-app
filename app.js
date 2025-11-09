@@ -11,6 +11,8 @@ marked.setOptions({
 const STORAGE_KEY = "note_code_app_all";
 let notes = {}; // id -> {id,title,body,tags,updated}
 let current = null; // selected id
+let previewOn = true;
+const STATUS_TIMEOUT = 2000;
 const now = () => new Date().toISOString();
 
 function genId() {
@@ -28,6 +30,15 @@ function loadAll() {
     }
 }
 
+function formatDate(value) {
+    if (!value) return "";
+    try {
+        return new Date(value).toLocaleString("ka-GE", { hour12: false });
+    } catch (err) {
+        return value;
+    }
+}
+
 function mkList(filter = "") {
     const container = document.getElementById("noteList");
     container.innerHTML = "";
@@ -42,22 +53,26 @@ function mkList(filter = "") {
         })
         .sort((a, b) => b.updated.localeCompare(a.updated));
     if (arr.length === 0) {
-        container.innerHTML = "<div style='opacity:.7; padding:12px; font-size:0.9em;'>მონაცემი არ არის ან ფილიატები ვერ მოიძებნა.</div>";
+        container.innerHTML = "<div class='note-empty'>😴 აქ დროებით სიწყნარეა. სცადე ახალი ძიება ან შექმენი ნოუთი!</div>";
     }
     arr.forEach(n => {
         const div = document.createElement("div");
         div.className = "note-item" + (current === n.id ? " active" : "");
         div.dataset.id = n.id;
+        const tagsMarkup = (n.tags || []).length
+            ? (n.tags || []).map(t => `<span class="pill">${t}</span>`).join(" ")
+            : '<span class="pill">🌟</span>';
         div.innerHTML = `
-      <div class="note-title">${n.title || "ფართო სათაური..."}</div>
+      <div class="note-title">${n.title || "✨ უსათაურო"}</div>
       <div class="note-meta">
-        <div>${new Date(n.updated).toLocaleString("ka-GE", { hour12: false })}</div>
-        <div>${(n.tags || []).map(t => `<span class="pill">${t}</span>`).join(" ")}</div>
+        <time datetime="${n.updated}">⏰ ${formatDate(n.updated)}</time>
+        <div>${tagsMarkup}</div>
       </div>
     `;
         div.addEventListener("click", () => selectNote(n.id));
         container.appendChild(div);
     });
+    refreshLayout();
 }
 
 function selectNote(id) {
@@ -69,7 +84,7 @@ function selectNote(id) {
     document.getElementById("tagInput").value = (n.tags || []).join(", ");
     renderPreview();
     mkList(document.getElementById("searchInput").value);
-    updateStatus("Loaded");
+    updateStatus("ნოუთი ჩატვირთულია", "📖");
 }
 
 function createNote() {
@@ -83,7 +98,7 @@ function createNote() {
     };
     saveAll();
     selectNote(id);
-    mkList(document.getElementById("searchInput").value);
+    updateStatus("ახალი ნოუთი მზადაა!", "🌱");
 }
 
 function deleteCurrent() {
@@ -92,9 +107,16 @@ function deleteCurrent() {
     delete notes[current];
     current = null;
     saveAll();
-    clearEditorFields();
-    mkList(document.getElementById("searchInput").value);
-    updateStatus("Deleted");
+    const searchValue = document.getElementById("searchInput").value;
+    const remaining = Object.values(notes);
+    if (remaining.length > 0) {
+        const next = remaining.sort((a, b) => b.updated.localeCompare(a.updated))[0];
+        selectNote(next.id);
+    } else {
+        clearEditorFields();
+        mkList(searchValue);
+    }
+    updateStatus("ნოუთი წაშლილია", "🧹");
 }
 
 function duplicateCurrent() {
@@ -110,8 +132,7 @@ function duplicateCurrent() {
     };
     saveAll();
     selectNote(id);
-    mkList(document.getElementById("searchInput").value);
-    updateStatus("Duplicated");
+    updateStatus("დუპლიკატი შექმნილია", "🪄");
 }
 
 function clearEditorFields() {
@@ -119,13 +140,15 @@ function clearEditorFields() {
     document.getElementById("noteBody").value = "";
     document.getElementById("tagInput").value = "";
     document.getElementById("previewPane").innerHTML = "";
+    refreshLayout();
 }
 
-function updateStatus(msg) {
+function updateStatus(msg, emoji = "✨") {
     const el = document.getElementById("status");
-    el.textContent = msg;
+    if (!el) return;
+    el.innerHTML = `<span>${emoji}</span><span>${msg}</span>`;
     clearTimeout(window._stat);
-    window._stat = setTimeout(() => el.textContent = "", 1000);
+    window._stat = setTimeout(() => el.textContent = "", STATUS_TIMEOUT);
 }
 
 function autosaveCurrent() {
@@ -140,7 +163,7 @@ function autosaveCurrent() {
     notes[current].updated = now();
     saveAll();
     mkList(document.getElementById("searchInput").value);
-    updateStatus("Saved");
+    updateStatus("შენახულია", "💾");
 }
 
 function renderPreview() {
@@ -178,7 +201,7 @@ function addCopyButtons() {
         if (pre.dataset.hasCopy) return;
         pre.dataset.hasCopy = "1";
         const btn = document.createElement("button");
-        btn.textContent = "კოპირება";
+        btn.textContent = "📋 კოპირება";
         btn.style.position = "absolute";
         btn.style.top = "8px";
         btn.style.right = "8px";
@@ -191,11 +214,44 @@ function addCopyButtons() {
             const code = pre.querySelector("code");
             if (!code) return;
             navigator.clipboard.writeText(code.textContent);
-            btn.textContent = "სრულდება✓";
-            setTimeout(() => (btn.textContent = "კოპირება"), 1000);
+            btn.textContent = "✅ დაკოპირდა!";
+            setTimeout(() => (btn.textContent = "📋 კოპირება"), 1200);
         });
         pre.appendChild(btn);
     });
+}
+
+function refreshLayout() {
+    const hasAnyNotes = Object.keys(notes).length > 0;
+    const hasSelection = !!current;
+    const empty = document.getElementById("emptyState");
+    const editor = document.querySelector(".editor");
+    const previewWrap = document.querySelector(".preview");
+    const contentArea = document.querySelector(".content-area");
+    if (empty) {
+        empty.style.display = hasAnyNotes && hasSelection ? "none" : "flex";
+    }
+    if (editor) {
+        editor.style.display = hasAnyNotes && hasSelection ? "flex" : "none";
+    }
+    if (previewWrap) {
+        if (hasAnyNotes && hasSelection && previewOn) {
+            previewWrap.style.display = "flex";
+        } else {
+            previewWrap.style.display = "none";
+        }
+    }
+    if (contentArea) {
+        const singleColumn = !(hasAnyNotes && hasSelection && previewOn);
+        contentArea.classList.toggle("single-column", singleColumn);
+    }
+}
+
+function updatePreviewToggleButton() {
+    const btn = document.getElementById("togglePreview");
+    if (btn) {
+        btn.textContent = previewOn ? "👀 პრევიუ" : "🙈 პრევიუ";
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -203,21 +259,22 @@ document.addEventListener("DOMContentLoaded", function () {
     loadAll();
     mkList();
     if (Object.keys(notes).length === 0) {
-        document.getElementById("emptyState").style.display = "flex";
+        refreshLayout();
     } else {
         // pick newest
         const newest = Object.values(notes).sort((a, b) => b.updated.localeCompare(a.updated))[0];
         selectNote(newest.id);
     }
+    updatePreviewToggleButton();
 
     // Events
     document.getElementById("newNoteBtn").addEventListener("click", () => {
-        document.getElementById("emptyState").style.display = "none";
         createNote();
+        refreshLayout();
     });
     document.getElementById("startNew").addEventListener("click", () => {
-        document.getElementById("emptyState").style.display = "none";
         createNote();
+        refreshLayout();
     });
     document.getElementById("deleteNote").addEventListener("click", deleteCurrent);
     document.getElementById("duplicateNote").addEventListener("click", duplicateCurrent);
@@ -246,7 +303,7 @@ document.addEventListener("DOMContentLoaded", function () {
         a.download = `notes_backup_${(new Date()).toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-        updateStatus("Exported");
+        updateStatus("ექსპორტი შესრულდა", "📤");
     });
 
     // Import
@@ -268,7 +325,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     const any = Object.values(notes)[0];
                     if (any) selectNote(any.id);
                 }
-                updateStatus("Imported");
+                updateStatus("იმპორტი შესრულდა", "📥");
+                refreshLayout();
             } catch (err) {
                 alert("გაფიქსირდა შეცდომა იმპორტის დროს.");
             }
@@ -277,10 +335,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // Toggle preview visibility
-    let previewOn = true;
     document.getElementById("togglePreview").addEventListener("click", () => {
         previewOn = !previewOn;
-        document.getElementById("previewPane").style.display = previewOn ? "block" : "none";
+        refreshLayout();
+        updatePreviewToggleButton();
+        updateStatus(previewOn ? "პრევიუ ჩართულია" : "პრევიუ გამორთულია", previewOn ? "👀" : "🙈");
     });
 
     // Keyboard shortcut: Ctrl+S saves explicitly (prevents default)
@@ -288,7 +347,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
             e.preventDefault();
             autosaveCurrent();
-            updateStatus("Saved (Ctrl+S)");
+            updateStatus("შენახულია (Ctrl+S)", "💾");
         }
     });
 
@@ -298,12 +357,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const ta = document.getElementById("noteBody");
         const selStart = ta.selectionStart;
         const selEnd = ta.selectionEnd;
-        const selected = ta.value.slice(selStart, selEnd) || "// კოდი აქ";
+        const selected = ta.value.slice(selStart, selEnd) || "// კოდი აქ ✨";
         const codeBlock = "```" + (lang || "") + "\n" + selected + "\n```\n";
         ta.setRangeText(codeBlock, selStart, selEnd, "end");
         ta.focus();
         autosaveCurrent();
         renderPreview();
+        updateStatus("კოდის ბლოკი დამატებულია", "💡");
     });
 
     // Theme toggle
@@ -312,6 +372,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.body.classList.toggle("light", theme === "light");
         localStorage.setItem("theme", theme);
         themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
+        updateStatus(theme === "light" ? "დღის რეჟიმი" : "ღამის რეჟიმი", theme === "light" ? "☀️" : "🌙");
     };
     // Load theme on startup
     const savedTheme = localStorage.getItem("theme") || "dark";
@@ -320,4 +381,5 @@ document.addEventListener("DOMContentLoaded", function () {
         const newTheme = document.body.classList.contains("light") ? "dark" : "light";
         setTheme(newTheme);
     });
+    refreshLayout();
 });
